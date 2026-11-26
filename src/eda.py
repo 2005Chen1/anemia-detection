@@ -23,7 +23,7 @@ def plot_class_balance(df: pd.DataFrame, plt):
         ax.text(b.get_x() + b.get_width() / 2, v + 8, f"{v}\n({v/len(df):.1%})",
                 ha="center", fontsize=10)
     ax.set_ylabel("样本数")
-    ax.set_title("图1  类别分布")
+    ax.set_title("类别分布")
     ax.set_ylim(0, counts.max() * 1.2)
     fig.savefig(FIG_DIR / "fig1_class_balance.png")
     plt.close(fig)
@@ -41,7 +41,8 @@ def plot_distributions(df: pd.DataFrame, plt):
         axes[i].set_ylabel("频数")
     for j in range(len(FEATURE_COLS), len(axes)):
         axes[j].axis("off")
-    fig.suptitle("图2  各指标在两类样本中的分布", y=1.02)
+    # 图内不再写“图N …”：编号由报告正文的题注负责，避免同一条标题出现两次
+    fig.suptitle("各指标在两类样本中的分布", y=1.02)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig2_distributions.png")
     plt.close(fig)
@@ -56,7 +57,7 @@ def plot_boxplots(df: pd.DataFrame, plt):
         ax.set_title(FEATURE_CN.get(col, col), fontsize=11)
         ax.set_xlabel("贫血(1)/正常(0)")
         ax.set_ylabel("")
-    fig.suptitle("图3  关键指标分组箱线图", y=1.03)
+    fig.suptitle("关键指标分组箱线图", y=1.03)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig3_boxplots.png")
     plt.close(fig)
@@ -69,7 +70,7 @@ def plot_correlation(df: pd.DataFrame, plt):
     sns.heatmap(corr, annot=True, fmt=".2f", cmap="RdBu_r", center=0,
                 vmin=-1, vmax=1, square=True, linewidths=0.5, ax=ax,
                 cbar_kws={"label": "相关系数"})
-    ax.set_title("图4  特征与标签的相关系数矩阵")
+    ax.set_title("特征与标签的相关系数矩阵")
     ax.set_xticklabels([FEATURE_CN.get(c, c) for c in corr.columns], rotation=35, ha="right")
     ax.set_yticklabels([FEATURE_CN.get(c, c) for c in corr.index], rotation=0)
     fig.savefig(FIG_DIR / "fig4_correlation.png")

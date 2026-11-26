@@ -16,12 +16,16 @@ import pandas as pd
 
 from config import FEATURE_COLS, MODEL_DIR, OUTPUT_DIR
 
-# 医学参考范围（成人），仅用于给出解释性提示
+# 医学参考范围（成人），仅用于给出解释性提示。
+# 血红蛋白的下限按性别分开：本项目第四章的规则发现已经证明，这份数据的判别阈值
+# 本身就是分性别的（男 13.4、女 11.95），这里若用同一个下界，会出现"模型判贫血、
+# 提示却说正常"的自相矛盾。
+# 格式：(男性下限, 女性下限, 上限, 单位)
 REFERENCE = {
-    "Hemoglobin": (12.0, 16.0, "g/dL"),
-    "MCH": (27.0, 34.0, "pg"),
-    "MCHC": (32.0, 36.0, "g/dL"),
-    "MCV": (80.0, 100.0, "fL"),
+    "Hemoglobin": (13.0, 12.0, 16.0, "g/dL"),
+    "MCH": (27.0, 27.0, 34.0, "pg"),
+    "MCHC": (32.0, 32.0, 36.0, "g/dL"),
+    "MCV": (80.0, 80.0, 100.0, "fL"),
 }
 
 
@@ -35,10 +39,12 @@ def load_model():
 def explain(values: dict) -> list:
     """对照参考区间，指出偏低/偏高的指标，让结果可解释。"""
     notes = []
-    for col, (low, high, unit) in REFERENCE.items():
+    is_male = int(values["Gender"]) == 1
+    for col, (low_m, low_f, high, unit) in REFERENCE.items():
+        low = low_m if is_male else low_f
         v = values[col]
         if v < low:
-            notes.append(f"{col}={v} 低于参考下限 {low}{unit}")
+            notes.append(f"{col}={v} 低于{'男' if is_male else '女'}性参考下限 {low}{unit}")
         elif v > high:
             notes.append(f"{col}={v} 高于参考上限 {high}{unit}")
     return notes

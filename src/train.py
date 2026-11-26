@@ -13,6 +13,7 @@ import json
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_validate
@@ -58,9 +59,13 @@ def build_models() -> dict:
              "clf__max_depth": [2, 3]},
         ),
         "支持向量机": (
+            # sklearn 1.9 起 SVC(probability=True) 被弃用（1.11 移除），改用显式校准
             Pipeline([("scaler", StandardScaler()),
-                      ("clf", SVC(probability=True, random_state=RANDOM_STATE))]),
-            {"clf__C": [0.5, 1, 5], "clf__gamma": ["scale", 0.1], "clf__kernel": ["rbf"]},
+                      ("clf", CalibratedClassifierCV(
+                          SVC(random_state=RANDOM_STATE), ensemble=False))]),
+            {"clf__estimator__C": [0.5, 1, 5],
+             "clf__estimator__gamma": ["scale", 0.1],
+             "clf__estimator__kernel": ["rbf"]},
         ),
         "K近邻": (
             Pipeline([("scaler", StandardScaler()),

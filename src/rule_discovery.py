@@ -37,7 +37,7 @@ def discover_rules(X_train, y_train, X_test, y_test, plt):
     plot_tree(tree, feature_names=[FEATURE_CN.get(c, c) for c in FEATURE_COLS],
               class_names=["正常", "贫血"], filled=True, rounded=True,
               impurity=False, proportion=True, ax=ax)
-    ax.set_title("图9  深度 3 决策树：可直接读出临床判据")
+    ax.set_title("深度 3 决策树：可直接读出临床判据")
     fig.savefig(FIG_DIR / "fig9_decision_tree.png")
     plt.close(fig)
 
@@ -54,7 +54,9 @@ def gender_threshold_analysis(df: pd.DataFrame) -> pd.DataFrame:
     for gval, gname in [(1, "男"), (0, "女")]:
         sub = df[df["Gender"] == gval]
         best_acc, best_t = 0.0, None
-        for t in np.arange(sub["Hemoglobin"].min(), sub["Hemoglobin"].max(), 0.05):
+        # np.arange 不含终点，这里 +0.05 让血红蛋白最大值的样本也能被扫到
+        for t in np.arange(sub["Hemoglobin"].min(),
+                           sub["Hemoglobin"].max() + 0.05, 0.05):
             acc = ((sub["Hemoglobin"] < t).astype(int) == sub["Result"]).mean()
             if acc > best_acc:
                 best_acc, best_t = acc, round(float(t), 2)
@@ -113,7 +115,7 @@ def ablation_study(plt):
     ax.set_xticks(x)
     ax.set_xticklabels(res["方案"], rotation=18, ha="right", fontsize=9)
     ax.set_ylim(0, 1.08)
-    ax.set_title("图10  特征消融实验")
+    ax.set_title("特征消融实验")
     ax.legend()
     fig.savefig(FIG_DIR / "fig10_ablation.png")
     plt.close(fig)
